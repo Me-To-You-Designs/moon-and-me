@@ -1,26 +1,31 @@
 
-// MOON & ME - Astronomical Moon Calculator
+// MOON & ME
+// Moon phase calculation
 
 function calculateMoon(dateString) {
+
   const date = new Date(dateString + "T12:00:00Z");
 
   if (isNaN(date.getTime())) {
     return null;
   }
 
-  // Known astronomical reference new moon:
-  // 6 January 2000, 18:14 UTC
+  // Known new moon reference
   const reference = Date.UTC(2000, 0, 6, 18, 14);
+
+  // Average lunar cycle
+  const lunarMonth = 29.530588853;
+
   const elapsed = date.getTime() - reference;
 
-  // Average synodic month in milliseconds
-  const lunarMonth = 29.530588853 * 86400000;
+  let age = (elapsed / 86400000) % lunarMonth;
 
-  let age = (elapsed % lunarMonth) / 86400000;
+  if (age < 0) {
+    age += lunarMonth;
+  }
 
-  if (age < 0) age += 29.530588853;
+  const phase = age / lunarMonth;
 
-  const phase = age / 29.530588853;
   const illumination =
     (1 - Math.cos(2 * Math.PI * phase)) / 2 * 100;
 
@@ -45,7 +50,8 @@ function calculateMoon(dateString) {
   }
 
   return {
-    name,
+    name: name,
+    phase: phase,
     age: Number(age.toFixed(2)),
     illumination: Number(illumination.toFixed(1))
   };
