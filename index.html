@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f0ec">
+  <title>Moon & Me | Me To You Designs</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: #faf6f1;
+      color: #51443f;
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 15px 20px;
+    }
+
+    header h1 {
+      font-size: 36px;
+      font-weight: normal;
+      letter-spacing: 4px;
+      margin: 0;
+      color: #ad827e;
+    }
+
+    header p {
+      font: 10px Arial, sans-serif;
+      letter-spacing: 3px;
+    }
+
+    main {
+      max-width: 520px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .intro {
+      text-align: center;
+      margin: 20px 0 30px;
+    }
+
+    .intro h2 {
+      font-size: 27px;
+      font-weight: normal;
+    }
+
+    .panel {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px #8b70621a;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font: 12px Arial, sans-serif;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #e6d9d3;
+      border-radius: 7px;
+      background: #fff;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 23px;
+      padding: 15px;
+      border: 0;
+      border-radius: 7px;
+      background: #ad827e;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .preview {
+      margin-top: 25px;
+      padding: 25px;
+      text-align: center;
+      background: #f3e9e4;
+      border-radius: 12px;
+    }
+
+    .moon {
+      font-size: 90px;
+      margin: 10px;
+    }
+
+    #result { display: none; }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      font: 11px Arial, sans-serif;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>MOON & ME</h1>
+    <p>BY ME TO YOU DESIGNS</p>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>Your moon. Your moment.</h2>
+      <p>Create a personalised moon phase keepsake.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Create your print</h2>
+
+      <label for="name">Your name</label>
+      <input id="name" placeholder="Enter your name">
+
+      <label for="date">Your special date</label>
+      <input id="date" type="date">
+
+      <label for="colour">Choose your background</label>
+      <select id="colour">
+        <option value="#f3e9e4">Blush</option>
+        <option value="#f5eee0">Cream</option>
+        <option value="#e8dff0">Lavender</option>
+        <option value="#e4e4dc">Sage</option>
+        <option value="#292929">Midnight</option>
+      </select>
+
+      <button onclick="createPreview()">
+        Create my moon print
+      </button>
+
+      <div class="preview" id="result">
+        <div class="moon" id="moon">🌙</div>
+        <h2 id="previewName"></h2>
+        <p id="previewDate"></p>
+        <p id="phase">Your moon phase will appear here.</p>
+        <small>YOUR SPECIAL MOMENT</small>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MADE WITH LOVE · ME TO YOU DESIGNS
+  </footer>
+
+  <script>
+    function createPreview() {
+      const name = document.getElementById("name").value;
+      const date = document.getElementById("date").value;
+
+      if (!name || !date) {
+        alert("Please enter your name and date.");
+        return;
+      }
+
+      document.getElementById("previewName").textContent = name;
+      document.getElementById("previewDate").textContent = date;
+      document.getElementById("result").style.display = "block";
+      document.getElementById("result").style.background =
+        document.getElementById("colour").value;
+
+      document.getElementById("result").scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+  </script>
+</body>
+</html>
