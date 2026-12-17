@@ -1,52 +1,323 @@
 
-// MOON & ME - Astronomical Moon Calculator
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon & Me | Me To You Designs</title>
 
-function calculateMoon(dateString) {
-  const date = new Date(dateString + "T12:00:00Z");
+<style>
+* { box-sizing: border-box; }
 
-  if (isNaN(date.getTime())) {
-    return null;
-  }
-
-  // Known astronomical reference new moon:
-  // 6 January 2000, 18:14 UTC
-  const reference = Date.UTC(2000, 0, 6, 18, 14);
-  const elapsed = date.getTime() - reference;
-
-  // Average synodic month in milliseconds
-  const lunarMonth = 29.530588853 * 86400000;
-
-  let age = (elapsed % lunarMonth) / 86400000;
-
-  if (age < 0) age += 29.530588853;
-
-  const phase = age / 29.530588853;
-  const illumination =
-    (1 - Math.cos(2 * Math.PI * phase)) / 2 * 100;
-
-  let name;
-
-  if (phase < 0.035 || phase >= 0.965) {
-    name = "New Moon";
-  } else if (phase < 0.215) {
-    name = "Waxing Crescent";
-  } else if (phase < 0.285) {
-    name = "First Quarter";
-  } else if (phase < 0.465) {
-    name = "Waxing Gibbous";
-  } else if (phase < 0.535) {
-    name = "Full Moon";
-  } else if (phase < 0.715) {
-    name = "Waning Gibbous";
-  } else if (phase < 0.785) {
-    name = "Last Quarter";
-  } else {
-    name = "Waning Crescent";
-  }
-
-  return {
-    name,
-    age: Number(age.toFixed(2)),
-    illumination: Number(illumination.toFixed(1))
-  };
+body {
+  margin: 0;
+  background: #faf6f1;
+  color: #51443f;
+  font-family: Georgia, serif;
 }
+
+header {
+  text-align: center;
+  padding: 35px 15px 20px;
+}
+
+header h1 {
+  color: #ad827e;
+  font-size: 36px;
+  font-weight: normal;
+  letter-spacing: 5px;
+  margin: 0;
+}
+
+header p {
+  font: 10px Arial;
+  letter-spacing: 3px;
+}
+
+main {
+  max-width: 550px;
+  margin: auto;
+  padding: 20px;
+}
+
+.intro {
+  text-align: center;
+  margin: 20px 0 35px;
+}
+
+.intro h2 {
+  font-size: 28px;
+  font-weight: normal;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px #8b70621a;
+}
+
+label {
+  display: block;
+  margin: 20px 0 8px;
+  font: 13px Arial;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #e6d9d3;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #ad827e;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.preview {
+  display: none;
+  margin-top: 30px;
+  padding: 30px 20px;
+  text-align: center;
+  border-radius: 12px;
+  transition: background 0.3s;
+}
+
+.preview h2 {
+  font-size: 30px;
+  font-weight: normal;
+}
+
+.moon-container {
+  width: 190px;
+  height: 190px;
+  margin: 20px auto;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.details {
+  font: 13px Arial;
+  line-height: 1.8;
+}
+
+footer {
+  text-align: center;
+  padding: 35px;
+  font: 11px Arial;
+  letter-spacing: 2px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>MOON & ME</h1>
+  <p>BY ME TO YOU DESIGNS</p>
+</header>
+
+<main>
+
+<section class="intro">
+  <h2>Your moon. Your moment.</h2>
+  <p>A little piece of the universe, made just for you.</p>
+</section>
+
+<section class="panel">
+
+<h2>Create your personalised print</h2>
+
+<label for="name">Your name</label>
+<input id="name" type="text" placeholder="Enter your name">
+
+<label for="date">Your special date</label>
+<input id="date" type="date">
+
+<label for="colour">Choose your print colour</label>
+<select id="colour">
+  <option value="#f3e9e4">Blush pink</option>
+  <option value="#f5eee0">Warm cream</option>
+  <option value="#e8dff0">Lavender</option>
+  <option value="#e4e4dc">Sage green</option>
+  <option value="#292929">Midnight black</option>
+  <option value="#ffffff">Pure white</option>
+</select>
+
+<button onclick="createPreview()">Create my moon print</button>
+
+<div class="preview" id="result">
+
+  <p>YOUR SPECIAL MOMENT</p>
+
+  <div class="moon-container">
+    <canvas id="moonCanvas" width="400" height="400"></canvas>
+  </div>
+
+  <h2 id="previewName"></h2>
+  <p id="previewDate"></p>
+
+  <div class="details">
+    <h3 id="phase"></h3>
+    <p id="illumination"></p>
+    <p id="moonAge"></p>
+  </div>
+
+  <p>MADE WITH LOVE</p>
+
+</div>
+
+</section>
+</main>
+
+<footer>
+ME TO YOU DESIGNS · MADE WITH LOVE
+</footer>
+
+<script src="moon.js"></script>
+
+<script>
+function createPreview() {
+  const name = document.getElementById("name").value.trim();
+  const date = document.getElementById("date").value;
+
+  if (!name || !date) {
+    alert("Please enter your name and date.");
+    return;
+  }
+
+  const moon = calculateMoon(date);
+
+  if (!moon) {
+    alert("Please enter a valid date.");
+    return;
+  }
+
+  document.getElementById("previewName").textContent = name;
+
+  document.getElementById("previewDate").textContent =
+    new Date(date + "T12:00:00").toLocaleDateString(
+      "en-GB",
+      {day: "numeric", month: "long", year: "numeric"}
+    );
+
+  document.getElementById("phase").textContent = moon.name;
+
+  document.getElementById("illumination").textContent =
+    moon.illumination + "% illuminated";
+
+  document.getElementById("moonAge").textContent =
+    "Moon age: " + moon.age + " days";
+
+  const preview = document.getElementById("result");
+  preview.style.background = document.getElementById("colour").value;
+  preview.style.display = "block";
+
+  drawMoon(moon.phase);
+
+  preview.scrollIntoView({behavior: "smooth"});
+}
+
+function drawMoon(phase) {
+  const canvas = document.getElementById("moonCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const size = 400;
+  const radius = 175;
+  const cx = 200;
+  const cy = 200;
+
+  ctx.clearRect(0, 0, size, size);
+
+  // Approximate illuminated lunar disk.
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+
+  const texture = ctx.createRadialGradient(
+    150, 125, 15, cx, cy, radius
+  );
+
+  texture.addColorStop(0, "#eee9df");
+  texture.addColorStop(0.65, "#aaa69e");
+  texture.addColorStop(1, "#55534f");
+
+  ctx.fillStyle = texture;
+  ctx.fillRect(0, 0, size, size);
+
+  // Darken the unilluminated portion.
+  const waxing = phase < 0.5;
+  const fraction = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  const terminator = radius * Math.cos(Math.PI * fraction);
+
+  ctx.beginPath();
+
+  if (waxing) {
+    ctx.arc(cx, cy, radius, -Math.PI/2, Math.PI/2, false);
+    ctx.ellipse(
+      cx, cy, Math.abs(terminator), radius,
+      0, Math.PI/2, -Math.PI/2,
+      terminator > 0
+    );
+  } else {
+    ctx.arc(cx, cy, radius, Math.PI/2, -Math.PI/2, false);
+    ctx.ellipse(
+      cx, cy, Math.abs(terminator), radius,
+      0, -Math.PI/2, Math.PI/2,
+      terminator < 0
+    );
+  }
+
+  ctx.fillStyle = "#17191f";
+  ctx.fill();
+
+  ctx.restore();
+
+  // Subtle lunar crater detail.
+  const craters = [
+    [145, 130, 24], [240, 115, 19],
+    [115, 225, 16], [255, 245, 28],
+    [190, 190, 13], [165, 275, 19],
+    [280, 180, 12], [215, 305, 10]
+  ];
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+
+  craters.forEach(([x,y,r]) => {
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = "#77736c55";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x-3,y-3,r*0.65,0,Math.PI*2);
+    ctx.strokeStyle = "#f4f0e855";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+
+  ctx.restore();
+}
+</script>
+
+</body>
+</html>
